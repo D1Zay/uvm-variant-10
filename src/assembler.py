@@ -2,7 +2,16 @@
 
 import argparse
 import re
-from src.uvm_spec import OP_LOAD, OP_NEG, OP_READ, OP_WRITE
+from src.uvm_spec import (
+    CMD_SIZE,
+    OP_LOAD,
+    OP_NEG,
+    OP_READ,
+    OP_WRITE,
+    SHIFT_B,
+    SHIFT_C,
+    SHIFT_D,
+)
 
 PATTERNS = (
     (
@@ -62,9 +71,23 @@ def parse_program(source_text):
     return instructions
 
 
-def format_ir(instruction):
-    """Format an IR dictionary as key=value pairs."""
-    return ", ".join(f"{k}={v}" for k, v in instruction.items())
+def encode_instruction(item):
+    """Encode a single IR dictionary into 6 little-endian bytes."""
+    value = item["A"] | (item["B"] << SHIFT_B) | (item["C"] << SHIFT_C)
+    if "D" in item:
+        value |= item["D"] << SHIFT_D
+    return value.to_bytes(CMD_SIZE, byteorder="little")
+
+
+def assemble_program(source_text):
+    """Assemble source text into a list of 6-byte chunks."""
+    ir_list = parse_program(source_text)
+    return [encode_instruction(item) for item in ir_list]
+
+
+def format_bytes(chunk):
+    """Format a byte sequence as comma-separated hex values."""
+    return ", ".join(f"0x{byte:02X}" for byte in chunk)
 
 
 def build_arg_parser():
@@ -79,13 +102,17 @@ def build_arg_parser():
 
 
 def main():
-    """Run assembler CLI for stage 1."""
+    """Run assembler CLI and write binary machine code."""
     args = build_arg_parser().parse_args()
     with open(args.source, "r", encoding="utf-8") as handle:
-        ir_list = parse_program(handle.read())
+        chunks = assemble_program(handle.read())
+    with open(args.output, "wb") as out_handle:
+        for chunk in chunks:
+            out_handle.write(chunk)
+    print(f"Assembled commands: {len(chunks)}")
     if args.test:
-        for item in ir_list:
-            print(format_ir(item))
+        for chunk in chunks:
+            print(format_bytes(chunk))
 
 
 if __name__ == "__main__":
