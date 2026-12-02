@@ -1,0 +1,5 @@
+mem[0] = 10
+mem[10] = 42
+mem[11] = -mem[mem[0]]
+mem[1] = 11
+mem[12] = -mem[mem[1]]

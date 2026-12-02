@@ -9,6 +9,7 @@ from src.uvm_spec import (
     MASK_5,
     MEM_SIZE,
     OP_LOAD,
+    OP_NEG,
     OP_READ,
     OP_WRITE,
     SHIFT_B,
@@ -47,10 +48,17 @@ def exec_write(memory, cmd):
     memory[dst_addr] = memory[cmd["B"]]
 
 
+def exec_neg(memory, cmd):
+    """Execute unary minus instruction."""
+    src_addr = memory[cmd["B"]]
+    memory[cmd["C"]] = -memory[src_addr]
+
+
 HANDLERS = {
     OP_LOAD: exec_load,
     OP_READ: exec_read,
     OP_WRITE: exec_write,
+    OP_NEG: exec_neg,
 }
 
 
