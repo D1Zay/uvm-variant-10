@@ -1,5 +1,7 @@
 """CLI interpreter for UVM variant 10."""
 
+RANGE_PARTS_COUNT = 2
+
 import argparse
 import xml.etree.ElementTree as element_tree
 from src.uvm_spec import (
@@ -95,7 +97,7 @@ def save_xml_dump(memory, start_addr, end_addr, output_path):
 def parse_range(range_text):
     """Parse address range string formatted as start:end."""
     parts = range_text.split(":")
-    if len(parts) != 2:
+    if len(parts) != RANGE_PARTS_COUNT:
         raise ValueError(f"Expected start:end format, got: {range_text}")
     return int(parts[0]), int(parts[1])
 
