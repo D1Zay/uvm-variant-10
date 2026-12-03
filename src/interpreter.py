@@ -1,7 +1,7 @@
 """CLI interpreter for UVM variant 10."""
 
 import argparse
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as element_tree
 from src.uvm_spec import (
     CMD_SIZE,
     MASK_11,
@@ -80,18 +80,23 @@ def run_binary(code_bytes):
 
 def save_xml_dump(memory, start_addr, end_addr, output_path):
     """Save a slice of data memory to an XML file."""
-    root = ET.Element("memory")
+    if start_addr < 0 or end_addr >= len(memory) or start_addr > end_addr:
+        raise ValueError(f"Invalid memory range: {start_addr}:{end_addr}")
+    root = element_tree.Element("memory")
     for addr in range(start_addr, end_addr + 1):
-        cell = ET.SubElement(root, "cell", address=str(addr))
+        cell = element_tree.SubElement(root, "cell", address=str(addr))
         cell.text = str(memory[addr])
-    tree = ET.ElementTree(root)
-    ET.indent(tree, space="  ")
+    tree = element_tree.ElementTree(root)
+    if hasattr(element_tree, "indent"):
+        element_tree.indent(tree, space="  ")
     tree.write(output_path, encoding="utf-8", xml_declaration=True)
 
 
 def parse_range(range_text):
     """Parse address range string formatted as start:end."""
     parts = range_text.split(":")
+    if len(parts) != 2:
+        raise ValueError(f"Expected start:end format, got: {range_text}")
     return int(parts[0]), int(parts[1])
 
 
